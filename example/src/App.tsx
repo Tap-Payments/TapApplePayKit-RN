@@ -21,8 +21,8 @@ export default function App() {
   const tapToken = useCallback(async () => {
     try {
       const config = {
-        sandboxKey: 'sk_test_XXXXXXXXXXXXXXXXXXXXXXX',
-        productionKey: 'sk_live_XXXXXXXXXXXXXXXXXXXXXXX',
+        sandboxKey: 'pk_test_XXXXXXXXXXXXXXXXXXXXXXX',
+        productionKey: 'pk_live_XXXXXXXXXXXXXXXXXXXXXXX',
         countryCode: 'US',
         transactionCurrency: TapCurrencyCode.USD,
         allowedCardNetworks: [AllowedCardNetworks.VISA],
@@ -46,8 +46,8 @@ export default function App() {
   const applePayToken = useCallback(async () => {
     try {
       const config = {
-        sandboxKey: 'sk_test_XXXXXXXXXXXXXXXXXXXXXXX',
-        productionKey: 'sk_live_XXXXXXXXXXXXXXXXXXXXXXX',
+        sandboxKey: 'pk_test_XXXXXXXXXXXXXXXXXXXXXXX',
+        productionKey: 'pk_live_XXXXXXXXXXXXXXXXXXXXXXX',
         countryCode: 'US',
         transactionCurrency: TapCurrencyCode.USD,
         allowedCardNetworks: [AllowedCardNetworks.VISA],
