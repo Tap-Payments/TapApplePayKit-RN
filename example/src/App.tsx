@@ -21,13 +21,14 @@ export default function App() {
   const tapToken = useCallback(async () => {
     try {
       const config = {
-        sandboxKey: 'pk_test_XXXXXXXXXXXXXXXXXXXXXXX',
-        productionKey: 'pk_live_XXXXXXXXXXXXXXXXXXXXXXX',
-        countryCode: 'US',
+        sandboxKey: '',
+        productionKey: '',
+        countryCode: '',
         transactionCurrency: TapCurrencyCode.USD,
         allowedCardNetworks: [AllowedCardNetworks.VISA],
         environmentMode: SdkMode.sandbox,
-        merchantId: 'merchant.tap.gosell',
+        merchantId: 'applePayMerchantId',
+        applePayMerchantId: 'applePayMerchantId',
         amount: 23,
         merchantCapabilities: [
           MerchantCapabilities.capability3DS,
@@ -46,13 +47,14 @@ export default function App() {
   const applePayToken = useCallback(async () => {
     try {
       const config = {
-        sandboxKey: 'pk_test_XXXXXXXXXXXXXXXXXXXXXXX',
-        productionKey: 'pk_live_XXXXXXXXXXXXXXXXXXXXXXX',
+        sandboxKey: '',
+        productionKey: '',
         countryCode: 'US',
         transactionCurrency: TapCurrencyCode.USD,
         allowedCardNetworks: [AllowedCardNetworks.VISA],
         environmentMode: SdkMode.sandbox,
-        merchantId: 'merchant.tap.gosell',
+        merchantId: '',
+        applePayMerchantId: '',
         amount: 23,
         merchantCapabilities: [
           MerchantCapabilities.capability3DS,
