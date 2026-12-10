@@ -10,6 +10,28 @@ npm install @tap-payments/apple-pay-rn
 cd ios && pod install
 ```
 
+### Requirements
+
+- iOS 15.0 or later
+- The iOS SDK is installed through CocoaPods: TapApplePayKit-iOS 1.0.34, the last version on CocoaPods trunk, which became read-only in December 2026.
+
+React Native 0.76 and later already build every pod for iOS 15.1 or later, so no extra setup is needed.
+
+On React Native 0.75 or earlier, set `platform :ios, '15.0'` in `ios/Podfile` and raise every pod to iOS 15 in `post_install`, after `react_native_post_install(...)`. Otherwise Xcode can fail with `compiling for iOS 13.4, but module 'TapCardVlidatorKit_iOS' has a minimum deployment target of iOS 15.0`:
+
+```ruby
+post_install do |installer|
+  # ... react_native_post_install(...) ...
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+  end
+end
+```
+
 ### Configure SDK Example
 
 
