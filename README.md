@@ -10,10 +10,16 @@ npm install @tap-payments/apple-pay-rn
 cd ios && pod install
 ```
 
-### Requirements
+### Supported versions
 
-- iOS 15.0 or later
-- The iOS SDK is installed through CocoaPods: TapApplePayKit-iOS 1.0.34, the last version on CocoaPods trunk, which became read-only in December 2026.
+| | Version |
+|---|---|
+| Native iOS SDK | TapApplePayKit-iOS **1.0.34**, through CocoaPods. It is the last version on CocoaPods trunk, which became read-only in December 2026; 1.0.35 only raises the declared minimum iOS, so the code is the same. |
+| Minimum iOS | 15.0 |
+| React Native | 0.76 or later works as is. 0.75 and earlier need the `post_install` below. |
+| Tested with | React Native 0.87.1 (example app), Xcode 27.1, iOS 27.0 and iOS 26.5 simulators |
+
+Swift Package Manager is not supported yet: TapApplePayKit-iOS depends on SwiftyRSA, a dynamic framework, which React Native's `spm_dependency` does not link into the app (checked on React Native 0.87.1 and 0.89.0).
 
 React Native 0.76 and later already build every pod for iOS 15.1 or later, so no extra setup is needed.
 
