@@ -6,15 +6,40 @@ ReactNative wrapper for apple pay button
 
 ```sh
 npm install @tap-payments/apple-pay-rn
-
-cd ios && pod install
 ```
+
+CocoaPods trunk became read-only in December 2026, so new TapApplePayKit-iOS versions are published to Tap's own spec repo, [Tap-Payments/PodSpecs](https://github.com/Tap-Payments/PodSpecs). Add it at the top of `ios/Podfile` together with trunk (naming any source turns off the default one):
+
+```ruby
+source 'https://github.com/Tap-Payments/PodSpecs.git'
+source 'https://cdn.cocoapods.org/'
+```
+
+```sh
+cd ios && pod install --repo-update
+```
+
+With these lines CocoaPods installs TapApplePayKit-iOS 1.0.35. Without them it installs 1.0.34, the last version on trunk.
+
+### Expo
+
+Expo regenerates `ios/Podfile` on every prebuild, so add the package's config plugin to `app.json` instead. It adds the two lines for you:
+
+```json
+{
+  "expo": {
+    "plugins": ["@tap-payments/apple-pay-rn"]
+  }
+}
+```
+
+Then run `npx expo prebuild --clean`, or build with EAS. The package has native code, so it needs a [development build](https://docs.expo.dev/develop/development-builds/introduction/), not Expo Go. To leave the Podfile's sources alone, pass `["@tap-payments/apple-pay-rn", { "ios": { "tapSpecsRepo": false } }]`.
 
 ### Supported versions
 
 | | Version |
 |---|---|
-| Native iOS SDK | TapApplePayKit-iOS **1.0.34**, through CocoaPods. It is the last version on CocoaPods trunk, which became read-only in December 2026; 1.0.35 only raises the declared minimum iOS, so the code is the same. |
+| Native iOS SDK | TapApplePayKit-iOS **1.0.35** through CocoaPods with Tap's spec repo (above), or **1.0.34** from CocoaPods trunk, which became read-only in December 2026. 1.0.35 only raises the declared minimum iOS, so the code is the same. |
 | Minimum iOS | 15.0 |
 | React Native | 0.76 or later works as is. 0.75 and earlier need the `post_install` below. |
 | Tested with | React Native 0.87.1 (example app), Xcode 27.1, iOS 27.0 and iOS 26.5 simulators |
