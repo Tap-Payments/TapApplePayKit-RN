@@ -18,7 +18,9 @@
 #      folder fail with "Umbrella for module ... already covers this directory";
 #   3. points the app at the module map of a Tap pod whose module name differs from its pod name
 #      (tap-payments-apple-pay-rn) in that folder. React Native 0.87 and 0.88 assume the two match
-#      and leave the app looking for "<pod>/<module>.modulemap", which isn't there; 0.89 fixed it.
+#      and leave the app looking for "<pod>/<module>.modulemap", which isn't there; 0.89 fixed it;
+#   4. with USE_FRAMEWORKS=dynamic, where each pod is linked on its own, links the other Tap pods
+#      against the owner's framework, which holds the Swift packages, so the app still has one copy.
 unless defined?(TapSPM)
   module TapSPM
     VERSION = 1
@@ -112,12 +114,6 @@ unless defined?(TapSPM)
       end
 
       def link_packages_once(installer, project, spm_targets)
-        if spm_targets.any? { |t| t.product_type != STATIC_LIBRARY && dynamic?(installer, t) }
-          Pod::UI.warn '[Tap] Several Tap packages use Swift Package Manager with USE_FRAMEWORKS=dynamic, ' \
-                       'which is not supported. Use static libraries, USE_FRAMEWORKS=static, or CocoaPods.'
-          return
-        end
-
         names = spm_targets.map(&:name)
         apps = installer.aggregate_targets.select { |a| a.pod_targets.any? { |pt| names.include?(pt.name) } }
         unless apps.all? { |a| (names - a.pod_targets.map(&:name)).empty? }
@@ -128,6 +124,8 @@ unless defined?(TapSPM)
 
         owner = spm_targets.min_by { |t| [OWNERS.index(t.name) || OWNERS.size, t.name] }
         (spm_targets - [owner]).each do |target|
+          # Before the build-only dependencies: Xcodeproj's add_dependency can't read those.
+          link_owner_framework(installer, target, owner) if dynamic?(installer, target)
           target.package_product_dependencies.to_a.each do |dependency|
             add_product(project, owner, dependency)
             add_build_only_dependency(project, target, dependency)
@@ -136,6 +134,25 @@ unless defined?(TapSPM)
           end
         end
         Pod::UI.puts "[Tap] #{owner.name} links the Swift packages of #{names(spm_targets)}"
+      end
+
+      # A dynamic framework must resolve every symbol when it is linked. The owner's framework holds
+      # the Tap Swift packages, so the other Tap pods link against it instead of carrying a copy.
+      def link_owner_framework(installer, target, owner)
+        owner_pod = installer.pod_targets.find { |pt| pt.name == owner.name }
+        unless owner_pod&.build_as_dynamic_framework?
+          Pod::UI.warn "[Tap] #{target.name} is a dynamic framework but #{owner.name} isn't, so it can't " \
+                       'link the Tap Swift packages from there. Build all Tap pods the same way.'
+          return
+        end
+
+        target.add_dependency(owner)
+        target.build_configurations.each do |config|
+          settings = config.build_settings
+          settings['FRAMEWORK_SEARCH_PATHS'] = ['$(inherited)', "\"${PODS_CONFIGURATION_BUILD_DIR}/#{owner_pod.name}\""]
+          settings['OTHER_LDFLAGS'] = ['$(inherited)', '-framework', "\"#{owner_pod.product_module_name}\""]
+        end
+        Pod::UI.puts "[Tap] #{target.name} links #{owner_pod.product_module_name}.framework for the Swift packages"
       end
 
       def dynamic?(installer, target)
