@@ -39,29 +39,49 @@ Then run `npx expo prebuild --clean`, or build with EAS. The package has native 
 
 | | Version |
 |---|---|
-| Native iOS SDK | TapApplePayKit-iOS **1.0.35** through CocoaPods with Tap's spec repo (above), or **1.0.34** from CocoaPods trunk, which became read-only in December 2026. 1.0.35 only raises the declared minimum iOS, so the code is the same. |
+| Native iOS SDK | TapApplePayKit-iOS **1.0.35** through CocoaPods with Tap's spec repo (above), or through Swift Package Manager with `APPLE_PAY_IOS_SPM=1` (below). **1.0.34** from CocoaPods trunk, which became read-only in December 2026. |
 | Minimum iOS | 15.0 |
-| React Native | 0.76 or later works as is. 0.75 and earlier need the `post_install` below. |
-| Tested with | React Native 0.87.1 (example app), Xcode 27.1, iOS 27.0 and iOS 26.5 simulators |
+| React Native | 0.80 or later, with CocoaPods or `APPLE_PAY_IOS_SPM`. |
+| Tested with | React Native 0.80.3, 0.82.1, 0.84.1, 0.88.2 and 0.89.0 and Expo SDK 54, 57 and 58, with CocoaPods and with `APPLE_PAY_IOS_SPM=1`, alone and together with the other Tap packages, on Xcode 27.1; run on the iOS 27.0 and 18.5 simulators. Details: https://claude.ai/artifact/Fr32bT5n1YCAPxnx5rz7sx |
 
-Swift Package Manager is not supported yet: TapApplePayKit-iOS depends on SwiftyRSA, a dynamic framework, which React Native's `spm_dependency` does not link into the app (checked on React Native 0.87.1 and 0.89.0).
+### Swift Package Manager
 
-React Native 0.76 and later already build every pod for iOS 15.1 or later, so no extra setup is needed.
+To take TapApplePayKit-iOS 1.0.35 from its Swift package instead of CocoaPods, set `APPLE_PAY_IOS_SPM`:
 
-On React Native 0.75 or earlier, set `platform :ios, '15.0'` in `ios/Podfile` and raise every pod to iOS 15 in `post_install`, after `react_native_post_install(...)`. Otherwise Xcode can fail with `compiling for iOS 13.4, but module 'TapCardVlidatorKit_iOS' has a minimum deployment target of iOS 15.0`:
-
-```ruby
-post_install do |installer|
-  # ... react_native_post_install(...) ...
-  installer.pods_project.targets.each do |target|
-    target.build_configurations.each do |config|
-      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
-      end
-    end
-  end
-end
+```sh
+cd ios && APPLE_PAY_IOS_SPM=1 pod install
 ```
+
+With Expo, use the plugin option instead: `["@tap-payments/apple-pay-rn", { "ios": { "spm": true } }]`.
+
+The podspec then uses React Native's `spm_dependency` to add the `TapApplePayKit_iOS` product of `https://github.com/Tap-Payments/TapApplePayKit-iOS.git` (exact version 1.0.35) to the Pods project. 1.0.35 takes CommonDataModelsKit-iOS 1.0.151 and TapNetworkKit-iOS 1.0.19, which no longer use SwiftyRSA, a dynamic framework that `spm_dependency` didn't add to the app.
+
+- The variable is read on every `pod install`. To keep it, set `ENV['APPLE_PAY_IOS_SPM'] = '1'` at the top of your Podfile.
+- Switching between CocoaPods and SPM needs a fresh `pod install`.
+
+> [!IMPORTANT]
+> Use one route for all of Tap's React Native packages in the app. `card-react-native`, `checkout-react-native` and `@tap-payments/apple-pay-rn` share iOS libraries: all three use `TapCardVlidatorKit-iOS`, and Card-iOS and Checkout-IOS also share `TapSwiftEntryKit`, `SharedDataModels-iOS`, `TapCardScannerWebWrapper-iOS` and `TapFontKit-iOS`.
+>
+> - **All on CocoaPods** (the default): nothing to set.
+> - **All on Swift Package Manager:** set `CARD_IOS_SPM`, `CHECKOUT_IOS_SPM` and `APPLE_PAY_IOS_SPM` for the packages the app uses (Expo: `"ios": { "spm": true }` on each plugin). Each package ships `ios/tap_spm.rb`, which then links the shared Swift packages once, from one of the pods, after your Podfile's `post_install`. Works with static libraries (React Native's default), `USE_FRAMEWORKS=static` and `USE_FRAMEWORKS=dynamic`; with dynamic frameworks the other Tap pods link the framework that holds the shared packages.
+> - **A mix** puts the shared libraries in the app twice; `pod install` warns with a `[Tap]` line.
+
+
+> [!NOTE]
+> **Xcode 27 with React Native before 0.84.** React Native's own `fmt` pod doesn't compile in C++20
+> with Xcode 27 ("call to consteval function fmt::basic_format_string … is not a constant
+> expression"), with or without Tap's packages (seen on 0.80 and 0.82). Build it as C++17 in
+> your Podfile's `post_install`, after `react_native_post_install(...)`:
+>
+> ```ruby
+> installer.pods_project.targets.each do |target|
+>   next unless target.name == 'fmt'
+>   target.build_configurations.each { |c| c.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17' }
+> end
+> ```
+>
+> React Native 0.84 and later use prebuilt dependencies by default, so there is no `fmt` pod to fix.
+> The snippet changes nothing where there is none.
 
 ### Configure SDK Example
 
