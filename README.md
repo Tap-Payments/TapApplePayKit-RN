@@ -42,7 +42,7 @@ Then run `npx expo prebuild --clean`, or build with EAS. The package has native 
 | Native iOS SDK | TapApplePayKit-iOS **1.0.35** through CocoaPods with Tap's spec repo (above), or through Swift Package Manager with `APPLE_PAY_IOS_SPM=1` (below). **1.0.34** from CocoaPods trunk, which became read-only in December 2026. |
 | Minimum iOS | 15.0 |
 | React Native | 0.80 or later, with CocoaPods or `APPLE_PAY_IOS_SPM`. |
-| Tested with | React Native 0.87.1 (example app), Xcode 27.1, iOS 27.0 and iOS 26.5 simulators |
+| Tested with | React Native 0.80.3, 0.82.1, 0.84.1, 0.88.2 and 0.89.0 and Expo SDK 54, 57 and 58, with CocoaPods and with `APPLE_PAY_IOS_SPM=1`, alone and together with the other Tap packages, on Xcode 27.1; run on the iOS 27.0 and 18.5 simulators. Details: https://claude.ai/artifact/Fr32bT5n1YCAPxnx5rz7sx |
 
 ### Swift Package Manager
 
@@ -66,6 +66,22 @@ The podspec then uses React Native's `spm_dependency` to add the `TapApplePayKit
 > - **All on Swift Package Manager:** set `CARD_IOS_SPM`, `CHECKOUT_IOS_SPM` and `APPLE_PAY_IOS_SPM` for the packages the app uses (Expo: `"ios": { "spm": true }` on each plugin). Each package ships `ios/tap_spm.rb`, which then links the shared Swift packages once, from one of the pods, after your Podfile's `post_install`. Works with static libraries (React Native's default) and `USE_FRAMEWORKS=static`, not with `USE_FRAMEWORKS=dynamic`.
 > - **A mix** puts the shared libraries in the app twice; `pod install` warns with a `[Tap]` line.
 
+
+> [!NOTE]
+> **Xcode 27 with React Native before 0.84.** React Native's own `fmt` pod doesn't compile in C++20
+> with Xcode 27 ("call to consteval function fmt::basic_format_string … is not a constant
+> expression"), with or without Tap's packages (seen on 0.80 and 0.82). Build it as C++17 in
+> your Podfile's `post_install`, after `react_native_post_install(...)`:
+>
+> ```ruby
+> installer.pods_project.targets.each do |target|
+>   next unless target.name == 'fmt'
+>   target.build_configurations.each { |c| c.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17' }
+> end
+> ```
+>
+> React Native 0.84 and later use prebuilt dependencies by default, so there is no `fmt` pod to fix.
+> The snippet changes nothing where there is none.
 
 ### Configure SDK Example
 
