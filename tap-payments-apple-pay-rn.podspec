@@ -1,4 +1,5 @@
 require "json"
+require_relative "ios/tap_spm"
 
 package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 folly_compiler_flags = '-DFOLLY_NO_CONFIG -DFOLLY_MOBILE=1 -DFOLLY_USE_LIBCPP=1 -Wno-comma -Wno-shorten-64-to-32'
@@ -17,10 +18,27 @@ Pod::Spec.new do |s|
   s.source_files = "ios/**/*.{h,m,mm,swift}"
 
   s.dependency "React-Core"
-  # CocoaPods trunk became read-only in December 2026 and stops at TapApplePayKit-iOS 1.0.34. 1.0.35
-  # is published to Tap's spec repo (https://github.com/Tap-Payments/PodSpecs): apps whose Podfile
-  # lists that source get 1.0.35, the others keep 1.0.34.
-  s.dependency 'TapApplePayKit-iOS', '>= 1.0.34', '<= 1.0.35'
+  # TapApplePayKit-iOS comes from CocoaPods by default. CocoaPods trunk became read-only in December
+  # 2026 and stops at 1.0.34; 1.0.35 is published to Tap's spec repo
+  # (https://github.com/Tap-Payments/PodSpecs): apps whose Podfile lists that source get 1.0.35, the
+  # others keep 1.0.34. Run `APPLE_PAY_IOS_SPM=1 pod install` to take 1.0.35 from its Swift package
+  # instead (React Native's spm_dependency adds it to the Pods project).
+  apple_pay_ios_pod_versions = ['>= 1.0.34', '<= 1.0.35']
+  apple_pay_ios_spm_version = '1.0.35'
+  if ENV['APPLE_PAY_IOS_SPM'] == '1'
+    unless respond_to?(:spm_dependency, true)
+      raise "APPLE_PAY_IOS_SPM=1 needs React Native 0.75 or later, which provides spm_dependency."
+    end
+    spm_dependency(s,
+      url: 'https://github.com/Tap-Payments/TapApplePayKit-iOS.git',
+      requirement: { kind: 'exactVersion', version: apple_pay_ios_spm_version },
+      products: ['TapApplePayKit_iOS']
+    )
+  else
+    s.dependency 'TapApplePayKit-iOS', *apple_pay_ios_pod_versions
+  end
+  # With other Tap packages on Swift Package Manager, links the shared Swift packages once (ios/tap_spm.rb).
+  TapSPM.register(s.name, ENV['APPLE_PAY_IOS_SPM'] == '1')
 
   # Don't install the dependencies when we run `pod install` in the old architecture.
   if ENV['RCT_NEW_ARCH_ENABLED'] == '1' then
