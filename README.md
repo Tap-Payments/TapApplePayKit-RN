@@ -39,7 +39,7 @@ Then run `npx expo prebuild --clean`, or build with EAS. The package has native 
 
 | | Version |
 |---|---|
-| Native iOS SDK | TapApplePayKit-iOS **1.0.35** through CocoaPods with Tap's spec repo (above), or through Swift Package Manager with `APPLE_PAY_IOS_SPM=1` (below). **1.0.34** from CocoaPods trunk, which became read-only in December 2026. |
+| Native iOS SDK | TapApplePayKit-iOS **1.0.35** from @tap-payments/apple-pay-rn 1.0.39, with CocoaPods from Tap's spec repo (see [Installation](#installation)) or with Swift Package Manager (see [Swift Package Manager](#swift-package-manager)). CocoaPods trunk, which became read-only in December 2026, stops at **1.0.34**. |
 | Minimum iOS | 15.0 |
 | React Native | 0.80 or later, with CocoaPods or `APPLE_PAY_IOS_SPM`. |
 | Tested with | React Native 0.80.3, 0.82.1, 0.84.1, 0.88.2 and 0.89.0 and Expo SDK 54, 57 and 58, with CocoaPods and with `APPLE_PAY_IOS_SPM=1`, alone and together with the other Tap packages, on Xcode 27.1; run on the iOS 27.0 and 18.5 simulators. Details: https://claude.ai/artifact/Fr32bT5n1YCAPxnx5rz7sx |
