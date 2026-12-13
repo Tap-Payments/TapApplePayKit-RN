@@ -3,7 +3,7 @@
 ReactNative wrapper for apple pay button
 
 - [Installation](#installation)
-  - [Using more than one Tap package](#using-more-than-one-tap-package)
+  - [Using more than one Tap package](MULTIPLE_TAP_SDKS.md)
   - [Xcode 27 with React Native before 0.84](#xcode-27-with-react-native-before-084)
 - [Setup (Prewarm)](#setup-prewarm)
 - [Events](#events)
@@ -65,14 +65,8 @@ The podspec then uses React Native's `spm_dependency` to add the `TapApplePayKit
 - The variable is read on every `pod install`. To keep it, set `ENV['APPLE_PAY_IOS_SPM'] = '1'` at the top of your Podfile.
 - Switching between CocoaPods and SPM needs a fresh `pod install`.
 
-#### Using more than one Tap package
-
 > [!IMPORTANT]
-> Use one route for all of Tap's React Native packages in the app. `card-react-native`, `checkout-react-native` and `@tap-payments/apple-pay-rn` share iOS libraries: all three use `TapCardVlidatorKit-iOS`, and Card-iOS and Checkout-IOS also share `TapSwiftEntryKit`, `SharedDataModels-iOS`, `TapCardScannerWebWrapper-iOS` and `TapFontKit-iOS`.
->
-> - **All on CocoaPods** (the default): nothing to set.
-> - **All on Swift Package Manager:** set `CARD_IOS_SPM`, `CHECKOUT_IOS_SPM` and `APPLE_PAY_IOS_SPM` for the packages the app uses (Expo: `"ios": { "spm": true }` on each plugin). Each package ships `ios/tap_spm.rb`, which then links the shared Swift packages once, from one of the pods, after your Podfile's `post_install`. Works with static libraries (React Native's default), `USE_FRAMEWORKS=static` and `USE_FRAMEWORKS=dynamic`; with dynamic frameworks the other Tap pods link the framework that holds the shared packages.
-> - **A mix** puts the shared libraries in the app twice; `pod install` warns with a `[Tap]` line.
+> Use one route, CocoaPods or Swift Package Manager, for all of Tap's React Native packages in the app. See [Using more than one Tap package](MULTIPLE_TAP_SDKS.md).
 
 
 #### Xcode 27 with React Native before 0.84
