@@ -4,7 +4,7 @@ ReactNative wrapper for apple pay button
 
 - [Installation](#installation)
   - [Using more than one Tap package](MULTIPLE_TAP_SDKS.md)
-  - [Xcode 27 with React Native before 0.84](#xcode-27-with-react-native-before-084)
+  - [Xcode 27 with React Native before 0.84](XCODE_27.md)
 - [Setup (Prewarm)](#setup-prewarm)
 - [Events](#events)
 - [Usage](#usage)
@@ -69,23 +69,8 @@ The podspec then uses React Native's `spm_dependency` to add the `TapApplePayKit
 > Use one route, CocoaPods or Swift Package Manager, for all of Tap's React Native packages in the app. See [Using more than one Tap package](MULTIPLE_TAP_SDKS.md).
 
 
-#### Xcode 27 with React Native before 0.84
-
 > [!NOTE]
-> React Native's own `fmt` pod doesn't compile in C++20
-> with Xcode 27 ("call to consteval function fmt::basic_format_string … is not a constant
-> expression"), with or without Tap's packages (seen on 0.80 and 0.82). Build it as C++17 in
-> your Podfile's `post_install`, after `react_native_post_install(...)`:
->
-> ```ruby
-> installer.pods_project.targets.each do |target|
->   next unless target.name == 'fmt'
->   target.build_configurations.each { |c| c.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17' }
-> end
-> ```
->
-> React Native 0.84 and later use prebuilt dependencies by default, so there is no `fmt` pod to fix.
-> The snippet changes nothing where there is none.
+> With Xcode 27, React Native before 0.84 needs one Podfile setting: see [Xcode 27 with React Native before 0.84](XCODE_27.md).
 
 ### Configure SDK Example
 
