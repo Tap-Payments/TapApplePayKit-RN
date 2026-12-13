@@ -17,7 +17,10 @@ Pod::Spec.new do |s|
   s.source_files = "ios/**/*.{h,m,mm,swift}"
 
   s.dependency "React-Core"
-  s.dependency 'TapApplePayKit-iOS', '1.0.34'
+  # CocoaPods trunk became read-only in December 2026 and stops at TapApplePayKit-iOS 1.0.34. 1.0.35
+  # is published to Tap's spec repo (https://github.com/Tap-Payments/PodSpecs): apps whose Podfile
+  # lists that source get 1.0.35, the others keep 1.0.34.
+  s.dependency 'TapApplePayKit-iOS', '>= 1.0.34', '<= 1.0.35'
 
   # Don't install the dependencies when we run `pod install` in the old architecture.
   if ENV['RCT_NEW_ARCH_ENABLED'] == '1' then
